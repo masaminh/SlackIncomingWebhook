@@ -31,10 +31,10 @@
     "typescript": "~5.9"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1178.0",
-    "@aws-sdk/client-ssm": "^3.1178.0",
-    "@aws-sdk/lib-dynamodb": "^3.1178.0",
-    "axios": "^1.21.1",
+    "@aws-sdk/client-dynamodb": "^3.1184.0",
+    "@aws-sdk/client-ssm": "^3.1184.0",
+    "@aws-sdk/lib-dynamodb": "^3.1184.0",
+    "axios": "^1.22.0",
     "bunyan": "^1.8.15",
     "luxon": "^3.7.2"
   }

@@ -1,9 +1,12 @@
+import {
+  test, expect, beforeEach, vi,
+} from 'vitest';
 import { DateTime } from 'luxon';
 import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { mockClient } from 'aws-sdk-client-mock';
 import UsedMessageIds from './used_messageids';
 
-jest.mock('./logger');
+vi.mock('./logger');
 
 const documentMockClient = mockClient(DynamoDBDocumentClient);
 

@@ -1,7 +1,6 @@
 env:
   es2021: true
   node: true
-  jest/globals: true
 extends:
   - airbnb-base
 parser: '@typescript-eslint/parser'
@@ -11,7 +10,6 @@ parserOptions:
 plugins:
   - '@typescript-eslint'
   - import
-  - jest
 rules:
   import/no-unresolved: error
   import/extensions:

@@ -1,17 +1,20 @@
+import {
+  test, expect, beforeEach, vi, type Mocked,
+} from 'vitest';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 import { mockClient } from 'aws-sdk-client-mock';
 import axios from 'axios';
 import Webhook from './webhook';
 import logger from './logger';
 
-jest.mock('axios');
-jest.mock('./logger');
+vi.mock('axios');
+vi.mock('./logger');
 
 const SSMMock = mockClient(SSMClient);
 
 beforeEach(() => {
   SSMMock.reset();
-  jest.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 test('create', async () => {
@@ -32,7 +35,7 @@ test('sendMessage success', async () => {
     },
   });
 
-  const mockedAxios = axios as jest.Mocked<typeof axios>;
+  const mockedAxios = axios as Mocked<typeof axios>;
   mockedAxios.post.mockResolvedValue({ status: 200 });
   const webhook = await Webhook.create('stage', 'webhookname');
   const result = await webhook.sendMessage({ text: 'hello', blocks: [] });
@@ -46,7 +49,7 @@ test('sendMessage need retry', async () => {
     },
   });
 
-  const mockedAxios = axios as jest.Mocked<typeof axios>;
+  const mockedAxios = axios as Mocked<typeof axios>;
   mockedAxios.post.mockResolvedValue({ status: 500 });
   const webhook = await Webhook.create('stage', 'webhookname');
   const result = await webhook.sendMessage({ text: 'hello', blocks: [] });
@@ -60,7 +63,7 @@ test('sendMessage not retry', async () => {
     },
   });
 
-  const mockedAxios = axios as jest.Mocked<typeof axios>;
+  const mockedAxios = axios as Mocked<typeof axios>;
   mockedAxios.post.mockResolvedValue({ status: 404 });
   const webhook = await Webhook.create('stage', 'webhookname');
   const result = await webhook.sendMessage({ text: 'hello', blocks: [] });
@@ -74,14 +77,14 @@ test('sendMessage does not log webhook url', async () => {
     },
   });
 
-  const mockedAxios = axios as jest.Mocked<typeof axios>;
+  const mockedAxios = axios as Mocked<typeof axios>;
   mockedAxios.post.mockResolvedValueOnce({ status: 200 });
   mockedAxios.post.mockResolvedValueOnce({ status: 500 });
   const webhook = await Webhook.create('stage', 'webhookname');
   await webhook.sendMessage({ text: 'hello', blocks: [] });
   await webhook.sendMessage({ text: 'hello', blocks: [] });
 
-  const mockedLogger = logger as jest.Mocked<typeof logger>;
+  const mockedLogger = logger as Mocked<typeof logger>;
   const logged = [
     ...mockedLogger.info.mock.calls,
     ...mockedLogger.error.mock.calls,

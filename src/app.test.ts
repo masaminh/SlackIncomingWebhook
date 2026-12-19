@@ -1,17 +1,20 @@
+import {
+  describe, it, expect, beforeEach, vi, type Mock,
+} from 'vitest';
 import type { SQSEvent, Context } from 'aws-lambda';
 import { handler } from './app';
 import UsedMessageIds from './used_messageids';
 import MessageInfo from './message_info';
 import Webhook from './webhook';
 
-jest.mock('./used_messageids');
-jest.mock('./message_info');
-jest.mock('./webhook');
-jest.mock('./logger');
+vi.mock('./used_messageids');
+vi.mock('./message_info');
+vi.mock('./webhook');
+vi.mock('./logger');
 
 describe('app', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it.each`
@@ -23,25 +26,31 @@ describe('app', () => {
   `('handler: $testName', async ({
     _testName, contains, webhookName, sendMessageResult, calledSend,
   }) => {
-    const UsedMessageIdsMock = UsedMessageIds as jest.Mock;
-    const MessageInfoMock = MessageInfo as jest.Mock;
+    const UsedMessageIdsMock = UsedMessageIds as Mock;
+    const MessageInfoMock = MessageInfo as Mock;
 
-    UsedMessageIdsMock.mockImplementation(() => ({
-      contains: async () => contains,
-      add: async () => {},
-    }));
+    function usedMessageIdsMockConstructor() {
+      return {
+        contains: async () => contains,
+        add: async () => {},
+      };
+    }
+    UsedMessageIdsMock.mockImplementation(usedMessageIdsMockConstructor);
 
-    MessageInfoMock.mockImplementation(() => ({
-      getWebhookName: () => webhookName,
-      getMessage: () => ('hello'),
-    }));
+    function messageInfoMockConstructor() {
+      return {
+        getWebhookName: () => webhookName,
+        getMessage: () => ('hello'),
+      };
+    }
+    MessageInfoMock.mockImplementation(messageInfoMockConstructor);
 
-    const sendMessageMock = jest.fn(() => Promise.resolve(sendMessageResult));
+    const sendMessageMock = vi.fn(() => Promise.resolve(sendMessageResult));
     const webhookMock = {
       sendMessage: sendMessageMock,
     } as unknown as Webhook;
 
-    jest.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock);
+    vi.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock);
 
     const event = {
       Records: [{
@@ -50,8 +59,7 @@ describe('app', () => {
       }],
     } as SQSEvent;
 
-    const MockContext = jest.fn<Context, []>();
-    const context = new MockContext();
+    const context = {} as Context;
 
     await handler(event, context, () => {});
 
@@ -59,16 +67,19 @@ describe('app', () => {
   });
 
   it('error occured', async () => {
-    const UsedMessageIdsMock = UsedMessageIds as jest.Mock;
+    const UsedMessageIdsMock = UsedMessageIds as Mock;
 
-    UsedMessageIdsMock.mockImplementation(() => ({
-      contains: async () => { throw new Error(); },
-    }));
-    const sendMessageMock = jest.fn(() => Promise.resolve('Success'));
+    function usedMessageIdsMockConstructor() {
+      return {
+        contains: async () => { throw new Error(); },
+      };
+    }
+    UsedMessageIdsMock.mockImplementation(usedMessageIdsMockConstructor);
+    const sendMessageMock = vi.fn(() => Promise.resolve('Success'));
     const webhookMock = {
       sendMessage: sendMessageMock,
     } as unknown as Webhook;
-    jest.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock);
+    vi.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock);
 
     const event = {
       Records: [{
@@ -77,8 +88,7 @@ describe('app', () => {
       }],
     } as SQSEvent;
 
-    const MockContext = jest.fn<Context, []>();
-    const context = new MockContext();
+    const context = {} as Context;
 
     await handler(event, context, () => {});
 

@@ -1,39 +1,43 @@
-import bunyan from 'bunyan';
+import {
+  describe, it, expect, beforeEach, vi,
+} from 'vitest';
+import logger from './logger';
 
-jest.mock('bunyan');
+const { errorFunc, infoFunc, debugFunc } = vi.hoisted(() => ({
+  errorFunc: vi.fn(),
+  infoFunc: vi.fn(),
+  debugFunc: vi.fn(),
+}));
 
-const errorFunc = jest.fn();
-const infoFunc = jest.fn();
-const debugFunc = jest.fn();
-
-type LoggerType = ReturnType<typeof bunyan.createLogger>;
-
-jest.spyOn(bunyan, 'createLogger').mockImplementation(() => ({
-  error: errorFunc,
-  info: infoFunc,
-  debug: debugFunc,
-  level: jest.fn(),
-} as unknown as LoggerType));
-
-const logger = require('./logger').default;
+vi.mock('bunyan', () => ({
+  default: {
+    DEBUG: 20,
+    createLogger: () => ({
+      error: errorFunc,
+      info: infoFunc,
+      debug: debugFunc,
+      level: vi.fn(),
+    }),
+  },
+}));
 
 describe('logger', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('error', () => {
     logger.error('ABC');
-    expect(errorFunc).toBeCalledTimes(1);
+    expect(errorFunc).toHaveBeenCalledTimes(1);
   });
 
   it('info', () => {
     logger.info('ABC');
-    expect(infoFunc).toBeCalledTimes(1);
+    expect(infoFunc).toHaveBeenCalledTimes(1);
   });
 
   it('debug', () => {
     logger.debug('ABC');
-    expect(debugFunc).toBeCalledTimes(1);
+    expect(debugFunc).toHaveBeenCalledTimes(1);
   });
 });

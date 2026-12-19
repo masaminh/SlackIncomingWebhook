@@ -1,6 +1,7 @@
+import { test, expect, vi } from 'vitest';
 import MessageInfo from './message_info';
 
-jest.mock('./logger');
+vi.mock('./logger');
 
 test.each`
   caseName                     | input                                                                                                          | webhookName | text

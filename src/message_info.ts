@@ -1,12 +1,12 @@
-import logger from './logger';
+import logger from './logger'
 
 interface InputMessageImageInfo {
   imageUrl: string;
   imageName: string;
 }
 
-function isInputMessageImageInfo(arg: any): arg is InputMessageImageInfo {
-  return typeof arg.imageUrl === 'string' && typeof arg.imageName === 'string';
+function isInputMessageImageInfo (arg: any): arg is InputMessageImageInfo {
+  return typeof arg.imageUrl === 'string' && typeof arg.imageName === 'string'
 }
 
 interface InputMessageInfo {
@@ -15,22 +15,22 @@ interface InputMessageInfo {
   images?: InputMessageImageInfo[];
 }
 
-function isInputMessageInfo(arg: any): arg is InputMessageInfo {
+function isInputMessageInfo (arg: any): arg is InputMessageInfo {
   if (typeof arg.webhookname !== 'string' || typeof arg.message !== 'string') {
-    return false;
+    return false
   }
 
   if (arg.images != null) {
     if (!Array.isArray(arg.images)) {
-      return false;
+      return false
     }
 
     if (!arg.images.every((x: any) => isInputMessageImageInfo(x))) {
-      return false;
+      return false
     }
   }
 
-  return true;
+  return true
 }
 
 interface MessagePayloadSection {
@@ -47,49 +47,49 @@ interface MessagePayloadImage {
   alt_text: string;
 }
 
-type MessagePayloadBlock = MessagePayloadSection | MessagePayloadImage;
+type MessagePayloadBlock = MessagePayloadSection | MessagePayloadImage
 export interface MessagePayload {
   text: string;
   blocks: MessagePayloadBlock[];
 }
 
 export default class MessageInfo {
-  private readonly webhookname: string = '';
+  private readonly webhookname: string = ''
 
-  private readonly message: string = '';
+  private readonly message: string = ''
 
-  private readonly images: InputMessageImageInfo[] = [];
+  private readonly images: InputMessageImageInfo[] = []
 
-  public constructor(messageBody: string) {
-    logger.info(`received message: ${JSON.stringify(messageBody)}`);
+  public constructor (messageBody: string) {
+    logger.info(`received message: ${JSON.stringify(messageBody)}`)
     try {
-      const messageInfo = JSON.parse(messageBody);
+      const messageInfo = JSON.parse(messageBody)
       if (!isInputMessageInfo(messageInfo)) {
-        logger.error(`Bad format: ${messageBody}`);
-        return;
+        logger.error(`Bad format: ${messageBody}`)
+        return
       }
 
-      this.webhookname = messageInfo.webhookname;
-      this.message = messageInfo.message;
-      this.images = messageInfo.images ?? [];
+      this.webhookname = messageInfo.webhookname
+      this.message = messageInfo.message
+      this.images = messageInfo.images ?? []
     } catch (error) {
-      logger.error(`JSON.parse error: ${error}`);
+      logger.error(`JSON.parse error: ${error}`)
     }
   }
 
-  public getWebhookName(): string {
-    return this.webhookname;
+  public getWebhookName (): string {
+    return this.webhookname
   }
 
-  public getMessage(): MessagePayload {
+  public getMessage (): MessagePayload {
     const blocks: MessagePayloadBlock[] = this.images.reduce(
       (acc: MessagePayloadBlock[], cur) => {
         acc.push({
           type: 'image',
           image_url: cur.imageUrl,
           alt_text: cur.imageName,
-        });
-        return acc;
+        })
+        return acc
       },
       [
         {
@@ -99,11 +99,11 @@ export default class MessageInfo {
             text: this.message,
           },
         },
-      ],
-    );
+      ]
+    )
     return {
       text: this.message,
       blocks,
-    };
+    }
   }
 }

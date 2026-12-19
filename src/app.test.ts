@@ -1,21 +1,21 @@
 import {
   describe, it, expect, beforeEach, vi, type Mock,
-} from 'vitest';
-import type { SQSEvent, Context } from 'aws-lambda';
-import { handler } from './app';
-import UsedMessageIds from './used_messageids';
-import MessageInfo from './message_info';
-import Webhook from './webhook';
+} from 'vitest'
+import type { SQSEvent, Context } from 'aws-lambda'
+import { handler } from './app'
+import UsedMessageIds from './used_messageids'
+import MessageInfo from './message_info'
+import Webhook from './webhook'
 
-vi.mock('./used_messageids');
-vi.mock('./message_info');
-vi.mock('./webhook');
-vi.mock('./logger');
+vi.mock('./used_messageids')
+vi.mock('./message_info')
+vi.mock('./webhook')
+vi.mock('./logger')
 
 describe('app', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-  });
+    vi.clearAllMocks()
+  })
 
   it.each`
     testName                    | contains | webhookName | sendMessageResult | calledSend
@@ -26,72 +26,72 @@ describe('app', () => {
   `('handler: $testName', async ({
     _testName, contains, webhookName, sendMessageResult, calledSend,
   }) => {
-    const UsedMessageIdsMock = UsedMessageIds as Mock;
-    const MessageInfoMock = MessageInfo as Mock;
+    const UsedMessageIdsMock = UsedMessageIds as Mock
+    const MessageInfoMock = MessageInfo as Mock
 
-    function usedMessageIdsMockConstructor() {
+    function usedMessageIdsMockConstructor () {
       return {
         contains: async () => contains,
         add: async () => {},
-      };
+      }
     }
-    UsedMessageIdsMock.mockImplementation(usedMessageIdsMockConstructor);
+    UsedMessageIdsMock.mockImplementation(usedMessageIdsMockConstructor)
 
-    function messageInfoMockConstructor() {
+    function messageInfoMockConstructor () {
       return {
         getWebhookName: () => webhookName,
         getMessage: () => ('hello'),
-      };
+      }
     }
-    MessageInfoMock.mockImplementation(messageInfoMockConstructor);
+    MessageInfoMock.mockImplementation(messageInfoMockConstructor)
 
-    const sendMessageMock = vi.fn(() => Promise.resolve(sendMessageResult));
+    const sendMessageMock = vi.fn(() => Promise.resolve(sendMessageResult))
     const webhookMock = {
       sendMessage: sendMessageMock,
-    } as unknown as Webhook;
+    } as unknown as Webhook
 
-    vi.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock);
+    vi.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock)
 
     const event = {
       Records: [{
         body: 'BODY',
         messageId: 'MESSAGEID',
       }],
-    } as SQSEvent;
+    } as SQSEvent
 
-    const context = {} as Context;
+    const context = {} as Context
 
-    await handler(event, context, () => {});
+    await handler(event, context, () => {})
 
-    expect(sendMessageMock).toHaveBeenCalledTimes(calledSend);
-  });
+    expect(sendMessageMock).toHaveBeenCalledTimes(calledSend)
+  })
 
   it('error occured', async () => {
-    const UsedMessageIdsMock = UsedMessageIds as Mock;
+    const UsedMessageIdsMock = UsedMessageIds as Mock
 
-    function usedMessageIdsMockConstructor() {
+    function usedMessageIdsMockConstructor () {
       return {
-        contains: async () => { throw new Error(); },
-      };
+        contains: async () => { throw new Error() },
+      }
     }
-    UsedMessageIdsMock.mockImplementation(usedMessageIdsMockConstructor);
-    const sendMessageMock = vi.fn(() => Promise.resolve('Success'));
+    UsedMessageIdsMock.mockImplementation(usedMessageIdsMockConstructor)
+    const sendMessageMock = vi.fn(() => Promise.resolve('Success'))
     const webhookMock = {
       sendMessage: sendMessageMock,
-    } as unknown as Webhook;
-    vi.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock);
+    } as unknown as Webhook
+    vi.spyOn(Webhook, 'create').mockImplementation(async () => webhookMock)
 
     const event = {
       Records: [{
         body: 'BODY',
         messageId: 'MESSAGEID',
       }],
-    } as SQSEvent;
+    } as SQSEvent
 
-    const context = {} as Context;
+    const context = {} as Context
 
-    await handler(event, context, () => {});
+    await handler(event, context, () => {})
 
-    expect(sendMessageMock).not.toHaveBeenCalled();
-  });
-});
+    expect(sendMessageMock).not.toHaveBeenCalled()
+  })
+})

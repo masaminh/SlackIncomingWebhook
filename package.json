@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.6",
-    "@types/aws-lambda": "^8.10.164",
+    "@types/aws-lambda": "^8.10.165",
     "@types/luxon": "^3.7.6",
     "@types/node": "^24",
     "@vitest/coverage-v8": "^5.1.2",
@@ -24,9 +24,9 @@
   },
   "dependencies": {
     "@aws-lambda-powertools/logger": "^2.37.0",
-    "@aws-sdk/client-dynamodb": "^3.1188.0",
-    "@aws-sdk/client-ssm": "^3.1188.0",
-    "@aws-sdk/lib-dynamodb": "^3.1188.0",
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/client-ssm": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1192.0",
     "axios": "^1.22.0",
     "luxon": "^3.7.2"
   }

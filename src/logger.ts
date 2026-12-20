@@ -1,7 +1,6 @@
-import bunyan from 'bunyan'
+import { Logger as PowertoolsLogger } from '@aws-lambda-powertools/logger'
 
-const logger = bunyan.createLogger({ name: 'SlackIncomingWebHook' })
-logger.level(bunyan.DEBUG)
+const logger = new PowertoolsLogger({ serviceName: 'SlackIncomingWebHook', logLevel: 'DEBUG' })
 
 export default class Logger {
   public static error (message: string): void {

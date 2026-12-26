@@ -17,6 +17,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Timeout: 30
+      MemorySize: 256
       Runtime: nodejs24.x
       CodeUri: dist/
       Handler: app.handler
